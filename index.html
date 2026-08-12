@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Surprise for You ♡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Georgia,"Times New Roman",serif;background:linear-gradient(135deg,#fff1f7,#f8e4f2,#f5eafa);color:#684457;overflow-x:hidden}
+.container{width:min(92%,650px);margin:35px auto;position:relative;z-index:2}
+.card{background:rgba(255,255,255,.94);border-radius:38px;padding:38px 28px;box-shadow:0 20px 60px rgba(126,76,105,.16);text-align:center;min-height:650px;display:flex;flex-direction:column;justify-content:center}
+.big-heart{font-size:76px;animation:beat 1.6s infinite;margin-bottom:12px}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}}
+h1{font-size:clamp(42px,10vw,72px);line-height:1.05;color:#654456;margin-bottom:18px}
+.subtitle{font-size:25px;color:#987083;margin-bottom:32px}
+.small-text{font-size:19px;line-height:1.7;margin-bottom:22px}
+input,textarea{width:100%;padding:17px 20px;border:2px solid #e9c7d9;border-radius:22px;outline:none;font-size:18px;font-family:inherit;color:#684457;background:#fffafd}
+textarea{min-height:120px;resize:vertical}
+button{border:0;border-radius:20px;padding:15px 27px;font-family:Georgia,serif;font-size:18px;cursor:pointer;background:#d58aaa;color:white;box-shadow:0 8px 20px rgba(180,90,130,.2);transition:.2s}
+button:hover{transform:translateY(-2px)}
+.primary{margin-top:18px}
+.error{color:#c85d78;margin-top:14px;min-height:25px}
+.hidden{display:none!important}
+.wish-page{display:none;animation:fade .5s ease}
+.wish-page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.wish-number{color:#cf789c;font-size:17px;margin-bottom:18px;letter-spacing:2px}
+.wish-title{font-size:38px;margin-bottom:22px;color:#70465a}
+.wish-text{font-size:22px;line-height:1.8;color:#79586a;white-space:pre-line}
+.decor{font-size:35px;margin:25px 0}
+.navigation{display:flex;justify-content:center;gap:12px;margin-top:32px;flex-wrap:wrap}
+.counter{margin-top:15px;color:#a47a8d}
+.back{margin-top:25px;background:transparent;color:#a05e7c;box-shadow:none}
+.heart{position:fixed;bottom:-30px;font-size:20px;opacity:.7;animation:floatUp linear forwards;pointer-events:none;z-index:1}
+@keyframes floatUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+.edit-button{position:fixed;right:15px;bottom:15px;z-index:20;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px;opacity:.65}
+.edit-panel{position:fixed;inset:0;background:rgba(53,32,43,.55);z-index:50;overflow-y:auto;padding:25px 15px}
+.editor-box{width:min(650px,100%);margin:auto;background:white;border-radius:28px;padding:25px}
+.editor-box h2{margin-bottom:18px;color:#70465a}
+.editor-box label{display:block;margin:15px 0 7px;font-weight:bold}
+.editor-buttons{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.secondary{background:#eee0e8;color:#684457;box-shadow:none}
+.editor-message{margin-top:12px;color:#a05e7c}
+hr{margin:25px 0;border:0;border-top:1px solid #ead4df}
+@media(max-width:480px){.card{padding:30px 20px;min-height:620px}.big-heart{font-size:65px}.wish-title{font-size:32px}.wish-text{font-size:20px}h1{font-size:45px}}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+<div class="container">
+<section id="lockScreen" class="card">
+<div class="big-heart">💗</div>
+<h1 id="mainTitle">A Little<br>Surprise for<br>You ♡</h1>
+<div class="subtitle" id="byLine">by Ramla ♡</div>
+<p class="small-text">Enter the secret code to open<br>your little surprise.</p>
+<input id="secretInput" type="text" placeholder="Secret code" autocomplete="off">
+<button class="primary" onclick="unlock()">Open ♡</button>
+<div id="error" class="error"></div>
+</section>
+
+<section id="wishScreen" class="card hidden">
+<div id="wishPages"></div>
+<div class="navigation">
+<button onclick="previousWish()">← Previous</button>
+<button onclick="nextWish()">Next →</button>
+</div>
+<div class="counter" id="counter"></div>
+<button class="back" onclick="lockAgain()">Close surprise ♡</button>
+</section>
+</div>
+
+<button class="edit-button" onclick="openEditor()">✏️</button>
+
+<div id="editorPanel" class="edit-panel hidden">
+<div class="editor-box">
+<h2>♡ My Secret Editor</h2>
+<div id="loginArea">
+<p>Only you should know this PIN.</p>
+<label>Admin PIN</label>
+<input id="adminInput" type="password" placeholder="Enter admin PIN">
+<div class="editor-buttons">
+<button onclick="checkAdmin()">Unlock Editor</button>
+<button class="secondary" onclick="closeEditor()">Close</button>
+</div>
+<div id="adminError" class="editor-message"></div>
+</div>
+
+<div id="editorArea" class="hidden">
+<label>Website title</label><input id="editTitle">
+<label>By line</label><input id="editBy">
+<hr>
+<h3>Wish 1</h3><label>Title</label><input id="wish1Title"><label>Message</label><textarea id="wish1Text"></textarea>
+<h3 style="margin-top:25px">Wish 2</h3><label>Title</label><input id="wish2Title"><label>Message</label><textarea id="wish2Text"></textarea>
+<h3 style="margin-top:25px">Wish 3</h3><label>Title</label><input id="wish3Title"><label>Message</label><textarea id="wish3Text"></textarea>
+<h3 style="margin-top:25px">Wish 4</h3><label>Title</label><input id="wish4Title"><label>Message</label><textarea id="wish4Text"></textarea>
+<div class="editor-buttons">
+<button onclick="saveChanges()">Save Changes ♡</button>
+<button class="secondary" onclick="resetChanges()">Reset</button>
+<button class="secondary" onclick="closeEditor()">Close</button>
+</div>
+<div id="saveMessage" class="editor-message"></div>
+</div>
+</div>
+</div>
+
+<script>
+const SECRET_CODE="18💓18";
+const ADMIN_PIN="7392";
+
+const defaultData={
+title:"A Little Surprise for You ♡",
+by:"by Ramla ♡",
+wishes:[
+{title:"A Little Something ♡",text:"I made this tiny little corner of the internet just for you.\n\nBecause sometimes a few simple words can hold a lot of feelings.\n\nI hope this little surprise makes you smile. ♡"},
+{title:"A Wish For You ✨",text:"I wish you countless reasons to smile.\n\nI wish your days become softer, your nights become peaceful, and your heart always finds something beautiful to hold onto.\n\nYou deserve beautiful things. ♡"},
+{title:"Just Remember 💗",text:"No matter how ordinary a day feels, there is always a little bit of magic hidden somewhere.\n\nSo whenever you see this page, remember that someone took the time to make a little surprise just for you. ♡"},
+{title:"One Last Thing 🌷",text:"Thank you for opening this.\n\nMaybe this is just a small website, but every little detail was made with a warm heart.\n\nI hope you keep this tiny surprise and the smile that comes with it. ♡"}
+]};
+let data;
+try{data=JSON.parse(localStorage.getItem("ramlaSurpriseData"))||JSON.parse(JSON.stringify(defaultData))}catch(e){data=JSON.parse(JSON.stringify(defaultData))}
+let currentWish=0;
+
+document.addEventListener("DOMContentLoaded",()=>{
+applyData();createHearts();
+document.getElementById("secretInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+});
+
+function applyData(){
+document.getElementById("mainTitle").innerHTML=escapeHTML(data.title).replace(/\n/g,"<br>");
+document.getElementById("byLine").textContent=data.by;
+renderWishes();
+}
+function renderWishes(){
+const c=document.getElementById("wishPages");c.innerHTML="";
+data.wishes.forEach((w,i)=>{
+const p=document.createElement("div");p.className="wish-page "+(i===currentWish?"active":"");
+p.innerHTML=`<div class="wish-number">LITTLE WISH ${i+1}</div><div class="decor">♡ ✨ ♡</div><h2 class="wish-title">${escapeHTML(w.title)}</h2><p class="wish-text">${escapeHTML(w.text)}</p><div class="decor">🌷 💗 🌷</div>`;
+c.appendChild(p);
+});
+updateCounter();
+}
+function unlock(){
+if(document.getElementById("secretInput").value===SECRET_CODE){
+document.getElementById("lockScreen").classList.add("hidden");
+document.getElementById("wishScreen").classList.remove("hidden");
+currentWish=0;renderWishes();document.getElementById("error").textContent="";
+}else{document.getElementById("error").textContent="Hmm... that's not the secret code ♡";document.getElementById("secretInput").value=""}
+}
+function nextWish(){if(currentWish<data.wishes.length-1){currentWish++;renderWishes()}}
+function previousWish(){if(currentWish>0){currentWish--;renderWishes()}}
+function updateCounter(){document.getElementById("counter").textContent=(currentWish+1)+" / "+data.wishes.length}
+function lockAgain(){document.getElementById("wishScreen").classList.add("hidden");document.getElementById("lockScreen").classList.remove("hidden");document.getElementById("secretInput").value=""}
+
+function openEditor(){
+document.getElementById("editorPanel").classList.remove("hidden");
+document.getElementById("loginArea").classList.remove("hidden");
+document.getElementById("editorArea").classList.add("hidden");
+document.getElementById("adminInput").value="";
+}
+function closeEditor(){document.getElementById("editorPanel").classList.add("hidden")}
+function checkAdmin(){
+if(document.getElementById("adminInput").value===ADMIN_PIN){
+document.getElementById("loginArea").classList.add("hidden");
+document.getElementById("editorArea").classList.remove("hidden");loadEditor();
+}else document.getElementById("adminError").textContent="Wrong PIN ♡";
+}
+function loadEditor(){
+document.getElementById("editTitle").value=data.title;
+document.getElementById("editBy").value=data.by;
+for(let i=0;i<4;i++){
+document.getElementById("wish"+(i+1)+"Title").value=data.wishes[i].title;
+document.getElementById("wish"+(i+1)+"Text").value=data.wishes[i].text;
+}}
+function saveChanges(){
+data.title=document.getElementById("editTitle").value;
+data.by=document.getElementById("editBy").value;
+for(let i=0;i<4;i++){
+data.wishes[i].title=document.getElementById("wish"+(i+1)+"Title").value;
+data.wishes[i].text=document.getElementById("wish"+(i+1)+"Text").value;
+}
+try{localStorage.setItem("ramlaSurpriseData",JSON.stringify(data));applyData();document.getElementById("saveMessage").textContent="Saved successfully ♡"}catch(e){document.getElementById("saveMessage").textContent="Could not save changes."}
+}
+function resetChanges(){
+if(!confirm("Reset all wishes to the original version?"))return;
+data=JSON.parse(JSON.stringify(defaultData));
+try{localStorage.removeItem("ramlaSurpriseData")}catch(e){}
+applyData();loadEditor();document.getElementById("saveMessage").textContent="Reset complete ♡";
+}
+function createHearts(){
+setInterval(()=>{
+const h=document.createElement("div");h.className="heart";
+h.textContent=["♡","♥","💗","💕","💖","✨"][Math.floor(Math.random()*6)];
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=14+Math.random()*22+"px";
+h.style.animationDuration=5+Math.random()*6+"s";
+document.getElementById("hearts").appendChild(h);
+setTimeout(()=>h.remove(),12000);
+},900);
+}
+function escapeHTML(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
+</script>
+</body>
+</html>
